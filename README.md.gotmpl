@@ -1,0 +1,46 @@
+{{ template "chart.header" . }}
+
+{{ template "chart.deprecationWarning" . }}
+
+{{ template "chart.badgesSection" . }}
+
+{{ template "chart.description" . }}
+
+{{ template "chart.homepageLine" . }}
+
+## Usage
+
+Consumed from git by tag (no Helm repository). Argo CD source:
+
+```yaml
+repoURL: https://github.com/Gilk260/helm-metallb
+path: .
+targetRevision: v{{ template "chart.version" . }}
+```
+
+MetalLB values go under `metallb:`.
+
+## Ordering
+
+The IPAddressPool and L2Advertisement objects need the MetalLB CRDs and a ready controller
+(their admission webhook is served by the controller). Both ship in this release: Argo CD
+applies the CRDs first and skips the dry run of resources whose CRD is part of the same sync,
+and the pools carry `argocd.argoproj.io/sync-wave: "1"` so they are applied only once the
+wave 0 resources (controller Deployment included) are healthy. Outside Argo CD the annotation
+is inert: rerun the release if the webhook was not ready yet.
+
+## Bumping MetalLB
+
+Change the dependency version in `Chart.yaml`, run `helm dependency update .`, commit `Chart.lock`,
+bump the chart `version`, and tag `v<version>` after merge. Read the MetalLB release notes first:
+https://metallb.universe.tf/release-notes/
+
+{{ template "chart.maintainersSection" . }}
+
+{{ template "chart.requirementsSection" . }}
+
+{{ template "chart.valuesSection" . }}
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
