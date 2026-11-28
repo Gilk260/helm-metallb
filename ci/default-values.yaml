@@ -1,0 +1,12 @@
+ipAddressPools:
+  reserved:
+    addresses:
+      - 192.168.1.240-192.168.1.244
+    autoAssign: false
+  dynamic:
+    addresses:
+      - 192.168.1.245-192.168.1.250
+
+metallb:
+  frrk8s:
+    enabled: false

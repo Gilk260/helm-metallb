@@ -1,0 +1,11 @@
+# -- IPAddressPools to create, as a map of pool name to options.
+# `addresses` (list of CIDRs or ranges, required), `autoAssign` (default true),
+# `avoidBuggyIPs` (default false), `l2Advertisement` (default true: also creates an
+# L2Advertisement for this pool).
+ipAddressPools: {}
+#   dynamic:
+#     addresses:
+#       - 192.168.1.240-192.168.1.250
+
+# -- Values passed to the metallb dependency. See the upstream chart.
+metallb: {}
