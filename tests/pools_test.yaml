@@ -1,0 +1,81 @@
+suite: address pools
+templates:
+  - templates/pools.yaml
+tests:
+  - it: renders nothing by default
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: creates a pool and its L2Advertisement
+    set:
+      ipAddressPools:
+        dynamic:
+          addresses:
+            - 192.168.1.240-192.168.1.250
+    asserts:
+      - hasDocuments:
+          count: 2
+      - isKind:
+          of: IPAddressPool
+        documentIndex: 0
+      - equal:
+          path: spec.addresses[0]
+          value: 192.168.1.240-192.168.1.250
+        documentIndex: 0
+      - equal:
+          path: spec.autoAssign
+          value: true
+        documentIndex: 0
+      - isKind:
+          of: L2Advertisement
+        documentIndex: 1
+      - equal:
+          path: spec.ipAddressPools[0]
+          value: dynamic
+        documentIndex: 1
+
+  - it: applies the pools after the CRDs and the controller
+    set:
+      ipAddressPools:
+        dynamic:
+          addresses:
+            - 192.168.1.240-192.168.1.250
+    asserts:
+      - equal:
+          path: metadata.annotations["argocd.argoproj.io/sync-wave"]
+          value: "1"
+
+  - it: keeps autoAssign false and skips the L2Advertisement on request
+    set:
+      ipAddressPools:
+        reserved:
+          addresses:
+            - 192.168.1.240/32
+          autoAssign: false
+          l2Advertisement: false
+    asserts:
+      - hasDocuments:
+          count: 1
+      - equal:
+          path: spec.autoAssign
+          value: false
+
+  - it: uses the release namespace (no hardcoded namespace)
+    set:
+      ipAddressPools:
+        dynamic:
+          addresses:
+            - 192.168.1.240-192.168.1.250
+    asserts:
+      - notExists:
+          path: metadata.namespace
+
+  - it: fails when a pool has no addresses
+    set:
+      ipAddressPools:
+        broken:
+          autoAssign: true
+    asserts:
+      - failedTemplate:
+          errorMessage: ipAddressPools.broken.addresses is required
